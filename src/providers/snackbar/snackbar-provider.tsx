@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, Animated, TouchableOpacity } from 'react-native';
 import { Portal } from 'react-native-portalize';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { SnackbarContext, SnackbarOptions, SnackbarVariantEnum, SnackbarVariantEnumType } from './snackbar-context';
 
@@ -19,6 +20,7 @@ const getSnackbarStyle = (variant?: SnackbarVariantEnumType) => {
 export const SnackbarProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [snackbar, setSnackbar] = useState<SnackbarOptions | null>(null);
   const [isVisible, setIsVisible] = useState(true);
+  const insets = useSafeAreaInsets();
   const [fadeAnim] = useState(new Animated.Value(0));
   // Without this, a second showSnackbar() call fired shortly after the first (e.g. a transaction-saved
   // success toast immediately followed by an unrelated background-task error toast) would still get hidden
@@ -66,7 +68,8 @@ export const SnackbarProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     <SnackbarContext.Provider value={{ showSnackbar }}>
       {isVisible && snackbar && (
         <Portal>
-          <Animated.View className="flex items-center absolute top-4 left-0 right-0" style={{ opacity: fadeAnim }}>
+          {/* The portal covers the whole screen, so the notch and status bar have to be cleared here. */}
+          <Animated.View className="flex items-center absolute left-0 right-0" style={{ opacity: fadeAnim, top: insets.top }}>
             <View className={`rounded-lg p-4 shadow-md w-11/12 m-4 flex-row items-center justify-between ${getSnackbarStyle(snackbar.variant)}`}>
               <Text className="text-white font-bold flex-1">{snackbar.text}</Text>
               <TouchableOpacity onPress={handleCloseSnackbar}>

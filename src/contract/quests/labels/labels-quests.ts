@@ -9,10 +9,10 @@ export interface IPostQuestLabelRequest {
   backgroundColor: string;
 }
 
-export interface IPatchQuestLabelRequest {
+export interface IPutQuestLabelRequest {
   id: number;
-  value?: string;
-  backgroundColor?: string;
+  value: string;
+  backgroundColor: string;
 }
 
 export interface IDeleteQuestLabelRequest {
