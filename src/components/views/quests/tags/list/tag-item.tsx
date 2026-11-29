@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import UpdateTagModal from '../tag-modals/update-tag-modal';
 import Button from '@/components/shared/button/button';
@@ -28,6 +29,7 @@ const TagItem: React.FC<TagItemProps> = ({ tag }) => {
 
   const handleDelete = () => {
     deleteQuestLabel({ id: id })
+      .unwrap()
       .then(() => {
         showSnackbar({
           text: t('quests.tags.deletedSuccess'),
@@ -45,7 +47,7 @@ const TagItem: React.FC<TagItemProps> = ({ tag }) => {
   const animatedStyle = useTransformFade({});
 
   return (
-    <View className={`flex flex-row items-center justify-between py-2 mx-4 border-b border-gray-300`} style={animatedStyle}>
+    <Animated.View className={`flex flex-row items-center justify-between py-2 mx-4 border-b border-gray-300`} style={animatedStyle}>
       <View
         className={`flex-row items-center justify-between my-3 py-2 mr-auto rounded-3xl pl-4 pr-6 shadow-lg max-w-[200px]`}
         style={{
@@ -82,7 +84,7 @@ const TagItem: React.FC<TagItemProps> = ({ tag }) => {
         </View>
       </View>
       {isUpdateTagModalVisible && <UpdateTagModal isVisible={isUpdateTagModalVisible} onClose={closeUpdateModal} tag={tag} />}
-    </View>
+    </Animated.View>
   );
 };
 

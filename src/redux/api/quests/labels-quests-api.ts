@@ -1,4 +1,4 @@
-import { IQuestLabel, IPostQuestLabelRequest, IPatchQuestLabelRequest, IDeleteQuestLabelRequest } from '@/contract/quests/labels/labels-quests';
+import { IQuestLabel, IPostQuestLabelRequest, IPutQuestLabelRequest, IDeleteQuestLabelRequest } from '@/contract/quests/labels/labels-quests';
 import Api from '@/redux/config/api';
 
 export const questLabelSlice = Api.injectEndpoints({
@@ -20,11 +20,11 @@ export const questLabelSlice = Api.injectEndpoints({
       invalidatesTags: ['questLabelsGet'],
     }),
 
-    updateQuestLabel: builder.mutation<void, IPatchQuestLabelRequest>({
-      query: updatedLabel => ({
-        url: `/quest-labels/${updatedLabel.id}`,
-        method: 'PATCH',
-        body: updatedLabel,
+    updateQuestLabel: builder.mutation<void, IPutQuestLabelRequest>({
+      query: ({ id, ...label }) => ({
+        url: `/quest-labels/${id}`,
+        method: 'PUT',
+        body: label,
       }),
       invalidatesTags: ['questLabelsGet'],
     }),
@@ -34,7 +34,8 @@ export const questLabelSlice = Api.injectEndpoints({
         url: `/quest-labels/${id}`,
         method: 'DELETE',
       }),
-      invalidatesTags: ['questLabelsGet'],
+      // Offline, a refetch would fail too, and its "failed to load" message would replace the delete error.
+      invalidatesTags: (_result, error) => (error?.status === 'FETCH_ERROR' ? [] : ['questLabelsGet']),
     }),
   }),
 });
